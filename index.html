@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS Prototipo - Gestión de Recursos Humanos</title>
+    <!-- Incluye Tailwind CSS CDN para estilos modernos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Configuración de color y fuente para Tailwind */
+        :root {
+            --color-primary: #1D4ED8; /* Blue-700 */
+        }
+        /* Configuración de fuente principal Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Clases personalizadas para el sidebar activo */
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-link.active {
+            background-color: var(--color-primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        /* Estilo para el Heatmap (simulado) */
+        .heatmap-cell {
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col md:flex-row antialiased">
+
+    <!-- Definición del color primario para que Tailwind lo reconozca en JIT -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1D4ED8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Sidebar de Navegación (Responsive) -->
+    <aside id="sidebar" class="w-full md:w-64 bg-white p-4 shadow-lg md:shadow-xl flex-shrink-0 z-10 transition-transform duration-300 md:translate-x-0">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-extrabold text-primary-blue tracking-tight">
+                HR<span class="text-gray-900">M</span>S
+            </h1>
+            <!-- Botón para cerrar en móvil -->
+            <button id="close-sidebar" class="md:hidden text-gray-500 hover:text-gray-700 p-2 rounded-full transition">
+                <!-- Icono X SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+
+        <nav class="space-y-2">
+            <!-- Módulo de Contratación -->
+            <a href="#" data-module="Contratación" class="sidebar-link active flex items-center p-3 text-gray-700 rounded-xl hover:bg-primary-blue hover:text-white transition duration-200">
+                <!-- Icono Contratación (Briefcase) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="2" y="6" width="20" height="14" rx="2"/></svg>
+                <span class="font-medium">Contratación</span>
+            </a>
+            <!-- Módulo de Nómina -->
+            <a href="#" data-module="Nómina" class="sidebar-link flex items-center p-3 text-gray-700 rounded-xl hover:bg-gray-100 transition duration-200">
+                <!-- Icono Nómina (Credit Card) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/><path d="M7 15h6"/></svg>
+                <span class="font-medium">Nómina</span>
+            </a>
+            <!-- Módulo de Evaluación de Desempeño -->
+            <a href="#" data-module="Evaluación de Desempeño" class="sidebar-link flex items-center p-3 text-gray-700 rounded-xl hover:bg-gray-100 transition duration-200">
+                <!-- Icono Desempeño (Clipboard Check) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+                <span class="font-medium">Evaluación de Desempeño</span>
+            </a>
+            <!-- Módulo de Analítica de Bienestar -->
+            <a href="#" data-module="Analítica de Bienestar" class="sidebar-link flex items-center p-3 text-gray-700 rounded-xl hover:bg-gray-100 transition duration-200">
+                <!-- Icono Bienestar (Activity) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span class="font-medium">Analítica de Bienestar</span>
+            </a>
+            <!-- NUEVO Módulo de Asistencia -->
+            <a href="#" data-module="Asistencia" class="sidebar-link flex items-center p-3 text-gray-700 rounded-xl hover:bg-gray-100 transition duration-200">
+                <!-- Icono Asistencia (Clock) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="font-medium">Asistencia</span>
+            </a>
+        </nav>
+
+        <!-- Sección de Integración (Ficticia) -->
+        <div class="mt-8 pt-4 border-t border-gray-100">
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Integración</p>
+            <div class="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-700">
+                <p class="text-sm font-medium">ERP Conectado</p>
+                <p class="text-xs">API RESTful: <span class="text-green-600 font-semibold">Online</span></p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Contenedor Principal de Contenido -->
+    <main class="flex-grow p-4 md:p-8 overflow-y-auto">
+        <!-- Header Principal (Visible en móvil para abrir sidebar) -->
+        <header class="bg-white p-4 rounded-xl shadow-md mb-6 flex justify-between items-center md:hidden">
+            <h2 class="text-xl font-semibold text-gray-800">HRMS Dashboard</h2>
+            <button id="open-sidebar" class="text-gray-500 hover:text-gray-700 p-2 rounded-full transition">
+                <!-- Icono Menú SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+            </button>
+        </header>
+        
+        <!-- Área de contenido DINÁMICO (se llena con JS) -->
+        <div id="module-content" class="max-w-7xl mx-auto transition-opacity duration-300">
+            <!-- El contenido se inyectará aquí -->
+        </div>
+
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const openSidebarBtn = document.getElementById('open-sidebar');
+        const closeSidebarBtn = document.getElementById('close-sidebar');
+        const links = document.querySelectorAll('.sidebar-link');
+        const moduleContent = document.getElementById('module-content');
+
+        // --- CONTENIDO HTML SIMULADO PARA CADA MÓDULO (REWORKED) ---
+
+        // 1. Contratación
+        const contractingContent = `
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Módulo: Contratación</h2>
+                <button onclick="alert('Funcionalidad simulada: Abrir formulario de Nueva Vacante')"
+                        class="bg-primary-blue hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-xl transition shadow-md flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    Nueva Vacante
+                </button>
+            </div>
+
+            <!-- Flujo de Trabajo (Kanban simulado) -->
+            <div class="grid grid-cols-5 gap-4 mb-8 overflow-x-auto pb-2">
+                <div class="bg-white p-4 rounded-xl shadow-lg border-t-4 border-blue-500 min-w-[200px]">
+                    <p class="text-sm font-semibold text-blue-600 mb-2">Publicación</p>
+                    <p class="text-3xl font-bold">5</p>
+                    <p class="text-xs text-gray-500">Vacantes Activas</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-lg border-t-4 border-yellow-500 min-w-[200px]">
+                    <p class="text-sm font-semibold text-yellow-600 mb-2">Revisión</p>
+                    <p class="text-3xl font-bold">18</p>
+                    <p class="text-xs text-gray-500">Candidatos a Filtrar</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-lg border-t-4 border-purple-500 min-w-[200px]">
+                    <p class="text-sm font-semibold text-purple-600 mb-2">Entrevista</p>
+                    <p class="text-3xl font-bold">7</p>
+                    <p class="text-xs text-gray-500">Candidatos Agendados</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-lg border-t-4 border-green-500 min-w-[200px]">
+                    <p class="text-sm font-semibold text-green-600 mb-2">Oferta</p>
+                    <p class="text-3xl font-bold">2</p>
+                    <p class="text-xs text-gray-500">Ofertas Enviadas</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-lg border-t-4 border-gray-500 min-w-[200px]">
+                    <p class="text-sm font-semibold text-gray-600 mb-2">Contratación</p>
+                    <p class="text-3xl font-bold">3</p>
+                    <p class="text-xs text-gray-500">Próximos Ingresos</p>
+                </div>
+            </div>
+
+            <!-- Listado de Candidatos -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Listado de Candidatos por Vacante</h3>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Filtrar por Cargo:</label>
+                    <select class="w-full md:w-1/3 p-2 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue">
+                        <option>Desarrollador Full Stack</option>
+                        <option>Analista Financiero</option>
+                        <option>Gerente de Proyecto</option>
+                    </select>
+                </div>
+                
+                <div class="overflow-x-auto rounded-lg border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Candidato</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vacante</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Etapa Actual</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Juan Pérez</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Desarrollador Full Stack</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Revisión</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="#" class="text-primary-blue hover:text-blue-700">Ver Perfil</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">María López</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Gerente de Proyecto</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">Entrevista</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="#" class="text-primary-blue hover:text-blue-700">Programar</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+
+        // 2. Nómina
+        const payrollContent = `
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Módulo: Nómina</h2>
+            
+            <!-- Tareas Críticas del Administrador -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <button onclick="alert('Funcionalidad simulada: Cierre de nómina iniciado.')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Cierre de Nómina
+                </button>
+                <button onclick="alert('Funcionalidad simulada: Abriendo portal de Revisión de Desembolsos.')" class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M14 2h6v6"/><path d="M4 16v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 20v-8"/></svg>
+                    Revisar Desembolsos
+                </button>
+                <button onclick="alert('Funcionalidad simulada: Generando Reporte de Impuestos del Q3.')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg>
+                    Reportes de Impuestos
+                </button>
+            </div>
+            
+            <!-- Indicadores y Resumen de Transacciones -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Indicadores Clave -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Estado General</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <span class="text-sm font-medium text-gray-500">Periodo Actual</span>
+                            <span class="text-base font-bold text-primary-blue">Noviembre 2025</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <span class="text-sm font-medium text-gray-500">Monto Total Nómina</span>
+                            <span class="text-base font-bold text-gray-800">$1,250,000.00</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <span class="text-sm font-medium text-gray-500">Próxima Fecha de Pago</span>
+                            <span class="text-base font-bold text-green-600">25/11/2025</span>
+                        </div>
+                        <div class="bg-red-50 text-red-700 p-3 rounded-xl border border-red-200">
+                             <p class="text-sm font-medium">Faltan 3 días para el cierre de novedades.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Últimas Transacciones (Resumen) -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Últimas Transacciones (Desembolsos)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Salario Octubre</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Transferencia</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-green-600 font-bold">$1.2M</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Aguinaldo Q3</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Transferencia</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-green-600 font-bold">$150K</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Impuestos Federales</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Débito ERP</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-red-600 font-bold">-$200K</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">Comisión Ventas</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">Transferencia</td>
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-green-600 font-bold">$30K</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 3. Evaluación de Desempeño
+        const performanceContent = `
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Módulo: Evaluación de Desempeño</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Gestión de OKRs (Simulado) -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Objetivos y Resultados Clave (OKR)</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">OKRs Completados</p>
+                            <p class="text-3xl font-bold text-green-600 mt-1">85%</p>
+                        </div>
+                        <div class="relative pt-1">
+                            <div class="flex mb-2 items-center justify-between">
+                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-primary-blue bg-blue-200">
+                                    Progreso General
+                                </span>
+                                <span class="text-xs font-semibold inline-block text-primary-blue">
+                                    85%
+                                </span>
+                            </div>
+                            <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-blue-200">
+                                <div style="width: 85%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary-blue rounded-full"></div>
+                            </div>
+                        </div>
+                        <button onclick="alert('Funcionalidad simulada: Ver listado de OKRs y KRs')"
+                                class="w-full bg-blue-100 hover:bg-blue-200 text-primary-blue font-semibold py-2 rounded-xl transition">
+                            Ver Detalle
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Heatmap de Calificaciones (Simulado) -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Heatmap de Calificaciones por Departamento </h3>
+                    <p class="text-sm text-gray-500 mb-4">Visualización de Gerencia: Identifique áreas de bajo rendimiento (Rojo) y alto rendimiento (Verde).</p>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="text-xs uppercase text-gray-500">
+                                <tr>
+                                    <th class="p-2"></th>
+                                    <th class="p-2">Q1 2025</th>
+                                    <th class="p-2">Q2 2025</th>
+                                    <th class="p-2">Q3 2025</th>
+                                    <th class="p-2">Q4 2025</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 text-sm font-medium text-gray-900">Ventas</td>
+                                    <td class="py-2"><div class="heatmap-cell bg-green-200 text-green-800">4.5</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-yellow-200 text-yellow-800">3.9</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-green-300 text-green-900">4.7</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-green-100 text-green-700">4.2</div></td>
+                                </tr>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 text-sm font-medium text-gray-900">Desarrollo</td>
+                                    <td class="py-2"><div class="heatmap-cell bg-yellow-100 text-yellow-700">3.6</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-red-200 text-red-800">2.8</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-red-100 text-red-700">3.1</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-yellow-300 text-yellow-900">4.1</div></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 text-sm font-medium text-gray-900">Marketing</td>
+                                    <td class="py-2"><div class="heatmap-cell bg-green-100 text-green-700">4.1</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-green-200 text-green-800">4.3</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-yellow-100 text-yellow-700">3.7</div></td>
+                                    <td class="py-2"><div class="heatmap-cell bg-green-200 text-green-800">4.5</div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 4. Analítica de Bienestar
+        const analyticsContent = `
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Módulo: Analítica de Bienestar</h2>
+                <button onclick="alert('Funcionalidad simulada: Programar una nueva encuesta de clima.')"
+                        class="bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2 px-4 rounded-xl transition shadow-md flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><line x1="2" x2="22" y1="12" y2="12"/></svg>
+                    Programar Encuesta
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Gráfico de Retención vs Rotación (Simulado) -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Tasa de Retención vs. Rotación </h3>
+                    <p class="text-sm text-gray-500 mb-4">Tendencias trimestrales: La retención se mantiene estable, la rotación bajó en Q3.</p>
+                    <div class="h-64 relative bg-gray-50 rounded-lg p-4">
+                        <!-- Simulación de Gráfico de Línea -->
+                        <div class="absolute inset-0 p-4">
+                            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <!-- Línea de Retención (Azul) -->
+                                <polyline fill="none" stroke="#1D4ED8" stroke-width="2" points="5,80 30,75 55,85 80,70 95,78" />
+                                <!-- Línea de Rotación (Rojo) -->
+                                <polyline fill="none" stroke="#EF4444" stroke-width="2" points="5,30 30,35 55,25 80,40 95,32" />
+                            </svg>
+                            <span class="absolute top-[20%] right-4 text-xs text-red-500 font-bold">Rotación (10%)</span>
+                            <span class="absolute top-[75%] right-4 text-xs text-blue-500 font-bold">Retención (92%)</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-around text-center text-xs text-gray-500">
+                        <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Nivel de Satisfacción (Simulado) -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Nivel de Satisfacción General </h3>
+                    <p class="text-sm text-gray-500 mb-4">Resultados de la última encuesta de clima (Octubre).</p>
+                    <div class="h-64 relative bg-gray-50 rounded-lg p-4 flex items-end justify-around">
+                        <!-- Simulación de Gráfico de Barras -->
+                        <div class="w-1/5 h-full flex flex-col justify-end items-center">
+                            <div class="w-full bg-green-500 rounded-t-lg" style="height: 90%;"></div>
+                            <span class="text-xs mt-1">Alto</span>
+                        </div>
+                         <div class="w-1/5 h-full flex flex-col justify-end items-center">
+                            <div class="w-full bg-yellow-500 rounded-t-lg" style="height: 60%;"></div>
+                            <span class="text-xs mt-1">Medio</span>
+                        </div>
+                         <div class="w-1/5 h-full flex flex-col justify-end items-center">
+                            <div class="w-full bg-red-500 rounded-t-lg" style="height: 15%;"></div>
+                            <span class="text-xs mt-1">Bajo</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center text-lg font-bold text-primary-blue">
+                        Score Promedio: 8.1 / 10
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Historial del Clima Laboral -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Historial de Salud del Clima Laboral</h3>
+                <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                    <div class="p-4 bg-green-50 border border-green-200 rounded-xl flex-1">
+                        <p class="text-sm font-medium text-green-800">Marzo 2025</p>
+                        <p class="text-xs text-green-700">Satisfacción: 7.5</p>
+                        <p class="text-xs text-green-700">Intervención: Talleres de Comunicación.</p>
+                    </div>
+                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-xl flex-1">
+                        <p class="text-sm font-medium text-yellow-800">Junio 2025</p>
+                        <p class="text-xs text-yellow-700">Satisfacción: 7.0</p>
+                        <p class="text-xs text-yellow-700">Intervención: Revisión de Cargas Laborales.</p>
+                    </div>
+                    <div class="p-4 bg-primary-blue/10 border border-primary-blue/20 rounded-xl flex-1">
+                        <p class="text-sm font-medium text-primary-blue">Octubre 2025</p>
+                        <p class="text-xs text-primary-blue">Satisfacción: 8.1</p>
+                        <p class="text-xs text-primary-blue">Intervención: En análisis.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 5. Asistencia (NUEVO MÓDULO)
+        const attendanceContent = `
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Módulo: Asistencia</h2>
+            
+            <!-- Filtros Superiores (basado en imagen) -->
+            <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-100 mb-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-medium text-gray-500">Colaborador</label>
+                        <input type="text" placeholder="Buscar por nombre..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">Recinto</label>
+                        <input type="text" placeholder="Buscar por..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">Fecha</label>
+                        <input type="text" placeholder="DD/MM/AA..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">Turno</label>
+                        <input type="text" placeholder="Buscar por..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">Marca Entrada</label>
+                        <input type="text" placeholder="Buscar por..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">Marca Salida</labe>
+                        <input type="text" placeholder="Buscar por..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-medium text-gray-500">Observación</label>
+                        <input type="text" placeholder="Buscar por..." class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-blue focus:border-primary-blue">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Asistencia -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                <div class="overflow-x-auto rounded-lg border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Colaborador</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recinto</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turno</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marca Entrada</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marca Salida (Calculada)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Observación</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- Ejemplo 1: A tiempo (9h) -->
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Cornelio Guillermo Pérez Mota</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Recinto 1</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">05/12/2018</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09:00 - 18:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-semibold">09:00:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-semibold">18:00:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Permiso</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="#" class="text-primary-blue hover:text-blue-700">Ver</a>
+                                </td>
+                            </tr>
+                            <!-- Ejemplo 2: Atraso (9h) -->
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Miguel Ángel Ruiz Martínez</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Recinto 2</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">20/03/2020</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09:00 - 18:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-semibold">09:30:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-semibold">18:30:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Licencia</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="#" class="text-primary-blue hover:text-blue-700">Ver</a>
+                                </td>
+                            </tr>
+                            <!-- Ejemplo 3: A tiempo (8h) -->
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Laura Mariana Aguilar López</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Recinto 1</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">05/12/2018</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09:00 - 17:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-semibold">09:00:50</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-semibold">17:00:50</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="#" class="text-primary-blue hover:text-blue-700">Ver</a>
+                                </td>
+                            </tr>
+                            <!-- Ejemplo 4: Vacación -->
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Ana Priscila Mora Valdez</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Recinto 2</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">20/03/2020</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09:00 - 18:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 font-semibold">Vacación</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="#" class="text-primary-blue hover:text-blue-700">Ver</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+
+        // --- LÓGICA DE LA INTERFAZ ---
+
+        // Función para renderizar el contenido del módulo
+        function renderModule(moduleName, contentHtml) {
+            // Animación de fade-out
+            moduleContent.style.opacity = 0;
+            setTimeout(() => {
+                moduleContent.innerHTML = contentHtml;
+                // Animación de fade-in
+                moduleContent.style.opacity = 1;
+            }, 150); // Ajustado para que coincida con la transición
+        }
+
+        // Función para manejar el clic en el enlace
+        function handleLinkClick(e) {
+            e.preventDefault();
+            
+            // 1. Actualizar clase activa en la barra lateral
+            links.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+            
+            // 2. Determinar qué contenido cargar
+            const moduleName = this.getAttribute('data-module');
+            
+            switch (moduleName) {
+                case 'Contratación':
+                    renderModule('Contratación', contractingContent);
+                    break;
+                case 'Nómina':
+                    renderModule('Nómina', payrollContent);
+                    break;
+                case 'Evaluación de Desempeño':
+                    renderModule('Evaluación de Desempeño', performanceContent);
+                    break;
+                case 'Analítica de Bienestar':
+                    renderModule('Analítica de Bienestar', analyticsContent);
+                    break;
+                // NUEVO CASE
+                case 'Asistencia':
+                    renderModule('Asistencia', attendanceContent);
+                    break;
+                default:
+                    renderModule('Contratación', contractingContent);
+            }
+            
+            // 3. Cerrar barra lateral en móvil después del clic
+            if (window.innerWidth < 768) {
+                 sidebar.style.transform = 'translateX(-100%)';
+                 setTimeout(() => {
+                    sidebar.classList.remove('fixed', 'top-0', 'left-0', 'h-full', 'w-3/4', 'max-w-sm');
+                }, 300);
+            }
+        }
+
+        // --- Lógica de la Barra Lateral y Estado Inicial ---
+
+        openSidebarBtn.addEventListener('click', () => {
+            sidebar.style.transform = 'translateX(0)';
+            sidebar.classList.add('fixed', 'top-0', 'left-0', 'h-full', 'w-3/4', 'max-w-sm');
+        });
+
+        closeSidebarBtn.addEventListener('click', () => {
+            sidebar.style.transform = 'translateX(-100%)';
+            setTimeout(() => {
+                sidebar.classList.remove('fixed', 'top-0', 'left-0', 'h-full', 'w-3/4', 'max-w-sm');
+            }, 300);
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', handleLinkClick);
+        });
+        
+        window.addEventListener('load', () => {
+            // Cargar el módulo inicial
+            renderModule('Contratación', contractingContent);
+
+            // Manejo de visibilidad de la barra lateral
+            if (window.innerWidth >= 768) { 
+                 sidebar.style.transform = 'translateX(0)';
+            } else {
+                 sidebar.style.transform = 'translateX(-100%)';
+            }
+        });
+
+        window.addEventListener('resize', () => {
+             if (window.innerWidth >= 768) {
+                 sidebar.style.transform = 'translateX(0)';
+                 sidebar.classList.remove('fixed', 'top-0', 'left-0', 'h-full', 'w-3/4', 'max-w-sm');
+             } else {
+                 sidebar.style.transform = 'translateX(-100%)';
+             }
+        });
+
+    </script>
+</body>
+</html>
